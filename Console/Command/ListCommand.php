@@ -56,7 +56,7 @@ class ListCommand extends Command
      */
     protected function execute(InputInterface $input, OutputInterface $output)
     {
-        $headers = ['queue', 'class', 'method', 'args', 'priority', 'attempts', 'error'];
+        $headers = ['queue', 'class', 'method', 'args', 'priority', 'attempts', 'error', 'failed'];
         $this->_jobCollection->setCurPage($input->getArgument(self::PAGE_ARGUMENT));
         $this->_jobCollection->setPageSize($input->getArgument(self::PER_PAGE_ARGUMENT));
         $this->_jobCollection->addOrder('priority', JobCollection::SORT_ORDER_ASC);
