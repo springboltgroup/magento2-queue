@@ -95,7 +95,13 @@ class Queue extends AbstractModel
 
     public function jobExists($hash)
     {
-        $collection = $this->jobCollection->addFieldToFilter('hash', $hash);
+        $collection = $this->jobCollection
+            ->addFieldToFilter('hash', $hash)
+            ->addFieldToFilter(
+                ['attempts', 'attempts'],
+                [['lt' => $this->maxAttempts], ['null' => 'null']]
+            );
+
         $item = $collection->getFirstItem();
         return (!$item->isEmpty());
     }
