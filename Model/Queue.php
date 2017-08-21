@@ -17,6 +17,12 @@ class Queue extends AbstractModel
     protected $scopeConfig;
 
     /**
+     * Max attempts for a job
+     * @var integer
+     */
+    protected $maxAttempts;
+
+    /**
      * @param JobFactory $jobFactory
      * @param JobCollection $jobCollection
      * @param Context $context
@@ -34,6 +40,8 @@ class Queue extends AbstractModel
         $this->jobFactory = $jobFactory;
         $this->jobCollection = $jobCollection;
         $this->scopeConfig = $scopeConfigInterface;
+        $this->maxAttempts = $this->scopeConfig->getValue('springbot/queue/max_attempts');
+
         parent::__construct($context, $registry);
     }
 
@@ -121,6 +129,11 @@ class Queue extends AbstractModel
                 $attempts = $nextJob->getData('attempts');
                 $attempts = (!$attempts) ? 0 : $attempts;
                 $attempts++;
+
+                if ($attempts >= $this->maxAttempts) {
+                    $nextJob->setData('failed', date('Y-m-d H:i:s'));
+                }
+
                 $nextJob->setData('error', $e->getMessage());
                 $nextJob->setData('attempts', $attempts);
                 $nextJob->setNextRunAt();
@@ -176,7 +189,7 @@ class Queue extends AbstractModel
             )
             ->addFieldToFilter(
                 ['attempts', 'attempts'],
-                [['lt' => 10], ['null' => 'null']]
+                [['lt' => $this->maxAttempts], ['null' => 'null']]
             );
     }
 
