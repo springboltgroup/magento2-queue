@@ -47,7 +47,7 @@ class ProcessQueueCommand extends Command
     protected function execute(InputInterface $input, OutputInterface $output)
     {
         
-         $this->state->setAreaCode(\Magento\Framework\App\Area::AREA_FRONTEND);
+         $this->_state->setAreaCode(\Magento\Framework\App\Area::AREA_FRONTEND);
         $success = $this->_queue->runNextJob();
         if ($success === true) {
             $output->writeln("Queue Processed.");
