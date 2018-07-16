@@ -17,13 +17,14 @@ class ProcessQueueCommand extends Command
 {
 
     private $_queue;
-
+    private $_state;
     /**
      * @param State $state
      * @param Queue $queue
      */
     public function __construct(State $state, Queue $queue)
     {
+        $this->_state = $state;
         $this->_queue = $queue;
         parent::__construct();
     }
@@ -45,6 +46,8 @@ class ProcessQueueCommand extends Command
      */
     protected function execute(InputInterface $input, OutputInterface $output)
     {
+        
+         $this->state->setAreaCode(\Magento\Framework\App\Area::AREA_FRONTEND);
         $success = $this->_queue->runNextJob();
         if ($success === true) {
             $output->writeln("Queue Processed.");
