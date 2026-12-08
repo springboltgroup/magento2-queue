@@ -44,7 +44,7 @@ class ProcessQueueCommand extends Command
      * @param InputInterface $input
      * @param OutputInterface $output
      *
-     * @return string
+     * @return int
      */
     protected function execute(InputInterface $input, OutputInterface $output)
     {
@@ -63,5 +63,9 @@ class ProcessQueueCommand extends Command
         } else {
             $output->writeln("No jobs in queue.");
         }
+
+        return $success === false
+            ? \Magento\Framework\Console\Cli::RETURN_FAILURE
+            : \Magento\Framework\Console\Cli::RETURN_SUCCESS;
     }
 }

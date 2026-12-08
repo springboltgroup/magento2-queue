@@ -87,7 +87,7 @@ class Queue extends AbstractModel
 
     public function jobExists($hash)
     {
-        $collection = $this->jobCollection->addFieldToFilter('hash', $hash);
+        $collection = $this->getCollection()->addFieldToFilter('hash', $hash);
         $item = $collection->getFirstItem();
         return (!$item->isEmpty());
     }
@@ -154,7 +154,7 @@ class Queue extends AbstractModel
                 $nextJob->run();
                 $nextJob->delete();
                 return true;
-            } catch (Exception $e) {
+            } catch (\Throwable $e) {
                 $attempts = $nextJob->getData('attempts');
                 $attempts = (!$attempts) ? 0 : $attempts;
                 $attempts++;
@@ -204,8 +204,7 @@ class Queue extends AbstractModel
      */
     private function getRunnableJobs()
     {
-        $this->jobCollection->clear();
-        return $this->jobCollection
+        return $this->getCollection()
             ->addFieldToFilter(
                 ['next_run_at', 'next_run_at'],
                 [['lteq' => date("Y-m-d H:i:s")], ['null' => 'null']]
